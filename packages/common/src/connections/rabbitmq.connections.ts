@@ -14,7 +14,10 @@ export const deadTasksQueue = 'dead-tasks'
 export const deadResultsQueue = 'dead-results'
 
 export async function connectRabbitMQ (url: string): Promise<void> {
-  connection = await amqplib.connect(url)
+  connection = await amqplib.connect(url, { heartbeat: 60 })
+  connection.on('error', (err) => {
+    console.error('RabbitMQ connection error:', err.message)
+  })
   rabbitMQ = await connection.createChannel()
 
   await rabbitMQ.assertExchange(judgerExchange, 'direct')
