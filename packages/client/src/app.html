@@ -28,7 +28,7 @@ window.MathJax = {
 
     <!-- Library -->
     <script>
-const api = `https://${window.location.hostname}:8443`;
+const api = window.location.port === '3000' ? `https://${window.location.hostname}:8443` : `https://${window.location.hostname}`;
 const betterFetch = (url, options, { failable } = {}) => 
   fetch(api + url, {
     ...options,
