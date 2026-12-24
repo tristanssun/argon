@@ -8,7 +8,7 @@ import { BadRequestError, badRequestSchema, PayloadTooLargeError, unauthorizedSc
 export async function polygonRoutes (routes: FastifyTypeBox): Promise<void> {
   await routes.register(multipart.default, {
     limits: {
-      fileSize: 104857600,
+      fileSize: 524288000,
       files: 1
     }
   })
