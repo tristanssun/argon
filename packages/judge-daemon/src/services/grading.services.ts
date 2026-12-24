@@ -38,6 +38,9 @@ export async function gradeSubmission ({ task, boxId }: { task: GradingTask, box
       constraints: {
         ...config.runConstraints,
         ...task.constraints,
+        ...(task.constraints.time != null && {
+          time: task.constraints.time * (task.language === 'Python' ? 4 : task.language === 'Java' ? 2 : 1)
+        }),
       },
       inputPath: 'in.txt',
       outputPath: 'out.txt',

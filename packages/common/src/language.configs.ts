@@ -1,18 +1,18 @@
 export const languageConfigs = {
   'Java': {
     srcFile: 'Solution.java',
-    binaryFile: 'Solution.class',
+    binaryFile: 'solution.jar',
     displayName: 'Java',
-    compileCommand: '/usr/lib/jvm/java-8-openjdk-amd64/bin/javac {src_path}',
-    executeCommand: '/usr/lib/jvm/java-8-openjdk-amd64/bin/java Solution',
+    compileCommand: "/bin/bash -c '/usr/lib/jvm/java-8-openjdk-amd64/bin/javac {src_path} && /usr/lib/jvm/java-8-openjdk-amd64/bin/jar cfe {binary_path} Solution *.class'",
+    executeCommand: '/usr/lib/jvm/java-8-openjdk-amd64/bin/java -jar {binary_path}',
     compileConstraints: {
       time: 5000,
       memory: 262144,
       totalStorage: 262144,
-      processes: 20
+      processes: 512
     },
     runConstraints: {
-      processes: 20
+      processes: 512
     }
   },
   'C++': {

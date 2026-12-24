@@ -206,10 +206,15 @@ export async function runInSandbox ({ task, boxId }: { task: SandboxTask, boxId:
             time: result.time,
             wallTime: result['time-wall']
           }
+        case 'SG':
+          return {
+            status: SandboxStatus.RuntimeError,
+            message: `Killed by signal ${result.exitsig ?? '?'} (${result.message ?? 'abnormal termination'})`
+          }
         default:
           return {
             status: SandboxStatus.SystemError,
-            message: 'Unknown status on abnormal termination'
+            message: `Unknown isolate status '${result.status}' on abnormal termination`
           }
       }
     } catch (err) {
