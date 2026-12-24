@@ -45,7 +45,8 @@ import {
   publishContest,
   fetchPublishedContests,
   fetchContestProblem,
-  fetchContestParticipants
+  fetchContestParticipants,
+  fetchDomainContests
 } from '../../services/contest.services.js'
 import {
   createTeam,
@@ -280,6 +281,10 @@ async function contestTeamRoutes (teamRoutes: FastifyTypeBox): Promise<void> {
         }
       },
       onRequest: [userAuthHook, teamRoutes.auth([
+        [hasDomainPrivilege(['contest.test'])],
+        [hasDomainPrivilege(['contest.manage'])],
+        [hasContestPrivilege(['test'])],
+        [hasContestPrivilege(['manage'])],
         [hasNoPrivilege, contestPublished, hasVerifiedEmail]
       ]) as any]
     },
@@ -546,7 +551,44 @@ export async function contestRoutes (routes: FastifyTypeBox): Promise<void> {
       },
     },
     async (request, reply) => {
-      const contests = await fetchPublishedContests({limit: 20}); 
+      const contests = await fetchPublishedContests({limit: 20});
+
+      // Include unpublished contests for privileged users
+      try {
+        await userAuthHook(request, reply)
+        const user = request.user
+        if (user != null) {
+          // Domain-level privilege: contest.read / contest.test / contest.manage
+          const privilegedDomainIds = Object.entries(user.scopes)
+            .filter(([, scopes]) => scopes.some(s => s === 'contest.read' || s === 'contest.test' || s === 'contest.manage'))
+            .map(([domainId]) => domainId)
+
+          for (const domainId of privilegedDomainIds) {
+            const domainContests = await fetchDomainContests({ domainId })
+            for (const c of domainContests) {
+              if (!c.published && !contests.find(e => e.id === c.id)) {
+                contests.push(c)
+              }
+            }
+          }
+
+          // Contest-level privilege: contest-{id}.read / .test / .manage
+          const contestIds = [...new Set(
+            Object.values(user.scopes).flat()
+              .filter(s => /^contest-.+\.(read|test|manage)$/.test(s))
+              .map(s => s.replace(/^contest-/, '').replace(/\.(read|test|manage)$/, ''))
+          )]
+          for (const contestId of contestIds) {
+            if (!contests.find(c => c.id === contestId)) {
+              try {
+                const c = await fetchContest({ contestId })
+                if (!c.published) contests.push(c)
+              } catch {}
+            }
+          }
+        }
+      } catch {}
+
       return await reply.status(200).send(contests)
     })
 
